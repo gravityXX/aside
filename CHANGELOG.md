@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.41.0 - 2026-11-29
 
 - aside now includes a GitHub Copilot CLI extension alongside the Claude Code plugin. It keeps the prompt queue, plan and run workflow, with text output and an optional status line in place of Claude Code's pane and prompt controls.
 
