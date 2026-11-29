@@ -3,5 +3,5 @@
   "rules": {
     "unicorn/no-thenable": "off"
   },
-  "ignorePatterns": [".claude-plugin/types"]
+  "ignorePatterns": [".claude-plugin/types", "copilot/extensions"]
 }

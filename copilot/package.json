@@ -1,0 +1,22 @@
+{
+  "name": "aside-copilot",
+  "private": true,
+  "description": "A prompt queue for GitHub Copilot CLI: park ideas with + while Copilot works, then run them as a plan",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc -p . && npm run lint && npm test && python3 scripts/check_rules.py",
+    "lint": "npx oxlint@1.89.0 --deny-warnings",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "esbuild": "^0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -11,6 +11,8 @@ How the code in this repository is designed, written, tested and released. Read 
 
 ## 2. Architecture
 
+The Claude Code plugin lives in `hooks/`. The Copilot CLI variant is the self-contained `copilot/` subproject, with its own adapter, build and tests. The two runtimes do not import each other's code; changes to shared behavior keep them aligned and update both test suites.
+
 ### Layers
 
 `hooks/` is built in layers. A file imports from its own layer or the ones below it, never from above:
@@ -147,7 +149,7 @@ refuse. `claude plugin test .` is where it shows, as every test failing to load 
 
 ## 6. Tests
 
-1. Tests run with `claude plugin test .` and the engine's kit, `claude-code/testing`. No other runner or library.
+1. Claude Code tests run with `claude plugin test .` and the engine's kit, `claude-code/testing`. The separate Copilot package uses Vitest and a fake Copilot session; each runtime's tests stay with its own adapter.
 2. A test checks what the person or Claude can see: what `/aside` shows (`shown()`), the prompts sent (`sent`), the toasts, the transcript lines (`logged`), the prompt box (`filled`), the panes. Never internal functions or store keys.
 3. The exceptions are `matching.test.ts`, `pin.test.ts`, `reduce.test.ts` and `step.test.ts`: the rules in `core/` that find a fragment, a heading or a tag, that settle which of the places a comment could be about wins, that move the step running, and that read it from the marks the store keeps and write them back, hold over every case the store can hold rather than over something the person sees, so they are tested directly and over the whole table of them.
 4. A test acts through the helpers of `world()`: `type`, `queue`, `aside`, `startTurn`, `answer`, `pressBand`. A helper two files need belongs in `tests/world.tsx`.
@@ -183,9 +185,9 @@ refuse. `claude plugin test .` is where it shows, as every test failing to load 
 
 ### CI and versions
 
-7. CI runs `cz check`, the bump, `python3 scripts/check_rules.py`, `npx oxlint@1.89.0`, `claude plugin validate .` and `claude plugin test .`. After the merge, the Release workflow tags `vX.Y.Z` and publishes a GitHub release with that section.
+7. CI runs `cz check`, the version bump, `python3 scripts/check_rules.py`, `npx oxlint@1.89.0`, `claude plugin validate .` and `claude plugin test .`; it also runs `npm ci`, `npm run check` and `npm run build` in `copilot/`, then verifies the committed Copilot bundle. After the merge, the Release workflow tags `vX.Y.Z` and publishes a GitHub release with that section; both runtime variants ship in that release.
 8. Tool versions in CI are pinned (Commitizen, Claude Code, oxlint, actions by major). Raising one is a `ci:` commit of its own.
-9. CI cannot type-check, since the types are written only by a session that loads the plugin (3.13), and a session needs an account where `claude plugin test` does not. Run `tsc` before opening a pull request, with the two commands in CONTRIBUTING.md; nothing else catches a type error, so skipping it ships one.
+9. CI cannot type-check the Claude Code hooks, since their types are written only by a session that loads the plugin (3.13), and a session needs an account where `claude plugin test` does not. The Copilot subproject does type-check against its SDK declaration stub. Run the Claude `tsc` commands in CONTRIBUTING.md before opening a pull request; nothing else catches a type error in those hooks.
 10. The version stays 0.x while commands and stored data still change (`major_version_zero` in `.cz.toml`). 1.0.0 comes from one pull request that sets it to `false` and has a `!` commit.
 11. `npx oxlint@1.89.0` passes with nothing to say. It is a linter, not a formatter, so it leaves the lines alone (4.16); its defaults stand, and `.oxlintrc.json` turns off only `unicorn/no-thenable`, which reads the plan's own `then` field, the steps to run next, as a promise. It catches what `tsc` here cannot: the engine's tsconfig leaves `noUnusedLocals` off, so an import a change left behind shows up only here.
 
@@ -211,7 +213,7 @@ refuse. `claude plugin test .` is where it shows, as every test failing to load 
 7. Do the tests check visible behaviour, and does each fix have a test that fails without it? (6)
 8. Do the comments say why, and are they still true? (4.20 to 4.22)
 9. Do the commit types and the CHANGELOG note match the release they make? (7)
-10. Are the README, `/aside help`, the Tab hints and `docs/use-cases.md` updated when a command or what it does changes?
+10. Are the Claude README, Copilot README, `/aside help`, Tab hints and relevant use-case docs updated when a command or what it does changes?
 11. Do the pictures still match the README, `docs/use-cases.md` and the plugin's behaviour, and do the rule numbers still hold together? (8)
 12. Have the checks run, with their real output?
 
