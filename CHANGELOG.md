@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- aside now includes a GitHub Copilot CLI extension alongside the Claude Code plugin. It keeps the prompt queue, plan and run workflow, with text output and an optional status line in place of Claude Code's pane and prompt controls.
+
 ## 0.40.0 - 2026-10-30
 
 - Tab now offers the short word of a command beside its long one, so `ls`, `mv` and `rm` can be found without reading the code; on a queue too, as in `/aside g rm`. `/aside help` lists those short words, and itself.

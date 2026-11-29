@@ -62,6 +62,16 @@ Requires <kbd>Claude Code</kbd> 2.1.301 or newer, whose plugin API is still in e
 - **Desktop**: once its built-in Claude Code reaches 2.1.301; add entries with `/aside TEXT`.
 - **Not yet**: cloud sessions, Desktop sessions inside WSL, and drawing in VS Code.
 
+## GitHub Copilot CLI
+
+This repository also includes a Copilot CLI extension in [`copilot/`](copilot/). Install it from a clone of this repository with:
+
+```sh
+copilot/scripts/install.sh
+```
+
+For a project-only install, use `copilot/scripts/install.sh --project DIR`. Start Copilot with `copilot --experimental`. The Copilot version keeps the queue, plan and run workflow, with text output and an optional status line instead of Claude Code's pane and prompt controls. See the [Copilot README](copilot/README.md) for installation, commands and differences.
+
 ## Commands
 
 ```text
