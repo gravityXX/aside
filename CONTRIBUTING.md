@@ -21,6 +21,20 @@ timeout 45 script -qec "claude --plugin-dir ." /dev/null </dev/null
 npx -p typescript@5.9.3 tsc -p .
 ```
 
+## Copilot CLI
+
+The Copilot extension is a self-contained subproject in `copilot/`. Its adapter, tests, build and generated bundle are separate from Claude Code's hooks:
+
+```sh
+npm ci --prefix copilot
+npm run check --prefix copilot
+npm run build --prefix copilot
+```
+
+The generated extension in `copilot/extensions/aside/` is committed. CI rebuilds it and checks that it matches the source. For a real Copilot smoke test, install the project copy with `copilot/scripts/install.sh --project DIR` and start Copilot in that directory with `copilot --experimental`. Copilot asks you to trust the folder and approve the extension before it loads.
+
+The Copilot-specific details are in [copilot/CONTRIBUTING.md](copilot/CONTRIBUTING.md), [copilot/README.md](copilot/README.md) and [copilot/docs/guidelines.md](copilot/docs/guidelines.md). Both runtimes are released together using the version and changelog process below.
+
 ## Code
 
 How the code is laid out, written, tested and released, with a checklist for reviews: [docs/guidelines.md](docs/guidelines.md).
