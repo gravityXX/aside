@@ -289,6 +289,7 @@ describe('named queues', () => {
 
   test('/aside q lists every queue for no project with its newest idea: the global list first, then the one added to last', async ($, on) => {
     const { type, aside, band } = world($, on)
+    await type('+ x')
     await type('+@work a')
     await type('+@home b')
     await type('+g c')
@@ -296,7 +297,7 @@ describe('named queues', () => {
 
     expect(await aside('q')).toBe(["3 queues beside this project's queue", '', 'global · 1 idea', '', '  1  idea  c', '', '@work · 2 ideas', '', '  1  idea  a', '  2  idea  d', '', '@home · 1 idea', '', '  1  idea  b'].join('\n'))
     const ui = await band()
-    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 4 in other queues · ')
+    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 1 idea, 4 in other queues · ')
   })
 
   test('here, add, remove, move and pop work on a named queue as on the global list', async ($, on) => {
@@ -378,6 +379,7 @@ describe('named queues', () => {
 
   test('/aside q work clear empties the queue, which then is gone, and undo brings it back once', async ($, on) => {
     const { type, aside, band } = world($, on)
+    await type('+ x')
     await type('+@work a\n+@work b')
 
     expect(await aside('q work clear')).toBe('Cleared 2 ideas from @work. /aside q work undo brings them back.')
@@ -387,7 +389,7 @@ describe('named queues', () => {
     expect(await aside('q work undo')).toBe('Nothing to bring back to @work.')
     expect((await aside('q work')).split('\n').slice(2)).toEqual(['  1  idea  a', '  2  idea  b'])
     const ui = await band()
-    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 2 in another queue · ')
+    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 1 idea, 2 in another queue · ')
     await type('+g x')
     expect(await aside('g clear')).toBe('Cleared 1 idea from the global list. /aside g undo brings it back.')
     expect(await aside('g undo')).toBe('Brought back 1 idea to the global list (1 global).')
@@ -512,14 +514,39 @@ describe('named queues', () => {
 
   test('the band sums the ideas of every other queue into one count, and /aside q lists them, the one added to last first', async ($, on) => {
     const { type, aside, band } = world($, on)
+    await type('+ x')
     await type('+@a one')
     await type('+@b one\n+@b two')
     await type('+@c one')
     await type('+@d one')
 
     const ui = await band()
-    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 5 in other queues · ')
+    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 1 idea, 5 in other queues · ')
     expect((await aside('q')).split('\n').filter(line => line.startsWith('@'))).toEqual(['@d · 1 idea', '@c · 1 idea', '@b · 2 ideas', '@a · 1 idea'])
+  })
+
+  test('ideas only in queues every project sees draw no line above the prompt', async ($, on) => {
+    // The engine's own drawing, which the test kit does not make.
+    on('ui.render', { component: 'AbovePrompt' }, () => ({ type: 'Text', props: {}, children: ['engine'] }) as never)
+    const { type, aside, band } = world($, on)
+    const read = async () => {
+      const ui = await band()
+      const text = (await ui.find({ type: 'Text', text: /^aside: / }))?.text
+      await ui.unmount()
+      return text
+    }
+    await type('+g a')
+    await type('+@work b')
+    expect(await read()).toBeUndefined()
+
+    await type('+ c')
+    expect(await read()).toBe('aside: 1 idea, 2 in other queues · ')
+
+    await aside('remove 1')
+    expect(await read()).toBeUndefined()
+
+    await aside('q work local')
+    expect(await read()).toBe('aside: 2 in other queues · ')
   })
 
   test('/aside q shows the first three ideas of a queue, and says how to see them all', async ($, on) => {
@@ -541,13 +568,13 @@ describe('named queues', () => {
 
   test('/aside q work add makes @work the queue added to last', async ($, on) => {
     const { type, aside, band } = world($, on)
-    await type('+ x')
+    await type('+ x\n+ y')
     await type('+@work a')
     await type('+@home b')
     await aside('q work add 1')
 
     const ui = await band()
-    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 3 in other queues · ')
+    expect((await ui.find({ type: 'Text', text: /^aside: / }))?.text).toBe('aside: 1 idea, 3 in other queues · ')
     expect((await aside('q')).split('\n')[2]).toBe('@work · 2 ideas')
   })
 
