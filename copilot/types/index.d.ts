@@ -140,5 +140,5 @@ export type Band = {
   paused?: number
   global?: number
   // The queues other than the global list that hold an idea, the one added to last first.
-  named?: { name: string; count: number }[]
+  named?: { name: string; count: number; isLocal?: true }[]
 }

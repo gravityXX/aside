@@ -141,7 +141,7 @@ export const planningPrompt = (entries: readonly Entry[], root: string, plan: Pl
 // The system prompt of the model that organizes the queue outside the conversation.
 export const PLANNER_SYSTEM =
   'You organize the notes a developer queued while Copilot worked into a plan of steps that Copilot then runs one by one. ' +
-  'You see only the notes. Answer with one JSON object and nothing else.'
+  'Organize only the notes; the conversation so far is background. Answer with one JSON object and nothing else.'
 
 // The same queue for a model of its own, which answers with the plan as JSON; the extension
 // saves it. The steps it writes go to Copilot in the session, so they speak to Copilot.

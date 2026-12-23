@@ -581,7 +581,7 @@ var planningPrompt = (entries, root, plan, isAdding, tool) => [
   ].join("\n"),
   COMPOSED_MARKER
 ].join("\n\n");
-var PLANNER_SYSTEM = "You organize the notes a developer queued while Copilot worked into a plan of steps that Copilot then runs one by one. You see only the notes. Answer with one JSON object and nothing else.";
+var PLANNER_SYSTEM = "You organize the notes a developer queued while Copilot worked into a plan of steps that Copilot then runs one by one. Organize only the notes; the conversation so far is background. Answer with one JSON object and nothing else.";
 var planningRequest = (entries, root, plan, isAdding) => [
   ...describeQueue(entries, root),
   ...savedPlanSection(plan, isAdding),
@@ -731,7 +731,7 @@ import { dirname, join as join2 } from "node:path";
 function bandLine(now) {
   const waiting = now.ideas + now.comments + now.tags;
   const left = now.steps - now.done;
-  if (waiting === 0 && left === 0 && now.running === void 0 && !now.global && !now.named) {
+  if (waiting === 0 && left === 0 && now.running === void 0 && !now.named?.some((one) => one.isLocal)) {
     return "";
   }
   const parts = [];
@@ -756,12 +756,17 @@ import { join } from "node:path";
 var asideHome = (env = process.env) => env.ASIDE_HOME ?? join(env.COPILOT_HOME ?? join(homedir(), ".copilot"), "aside");
 var fileOf = (dir, key) => join(dir, `${createHash("sha256").update(key).digest("hex").slice(0, 40)}.json`);
 var readRecord = async (path) => {
+  let text2;
   try {
-    const parsed = JSON.parse(await readFile(path, "utf8"));
-    return typeof parsed.key === "string" ? { key: parsed.key, value: parsed.value } : void 0;
-  } catch {
-    return void 0;
+    text2 = await readFile(path, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return void 0;
+    }
+    throw error;
   }
+  const parsed = JSON.parse(text2);
+  return typeof parsed.key === "string" ? { key: parsed.key, value: parsed.value } : void 0;
 };
 function fileStore(home) {
   const dir = join(home, "store");
@@ -788,7 +793,7 @@ function fileStore(home) {
       } catch {
         return [];
       }
-      const records = await Promise.all(names.filter((name) => name.endsWith(".json")).map((name) => readRecord(join(dir, name))));
+      const records = await Promise.all(names.filter((name) => name.endsWith(".json")).map((name) => readRecord(join(dir, name)).catch(() => void 0)));
       return records.flatMap((record) => record ? [record.key] : []);
     }
   };
@@ -819,11 +824,11 @@ function runProcess(argv, init = {}) {
       child.kill("SIGKILL");
       finish({ exitCode: 124, stdout, stderr: `${stderr}timed out` });
     }, init.timeoutMs ?? 6e4);
-    child.stdout.on("data", (chunk) => {
-      if (stdout.length < MAX_OUTPUT) stdout += chunk.toString("utf8");
+    child.stdout.setEncoding("utf8").on("data", (chunk) => {
+      if (stdout.length < MAX_OUTPUT) stdout += chunk;
     });
-    child.stderr.on("data", (chunk) => {
-      if (stderr.length < MAX_OUTPUT) stderr += chunk.toString("utf8");
+    child.stderr.setEncoding("utf8").on("data", (chunk) => {
+      if (stderr.length < MAX_OUTPUT) stderr += chunk;
     });
     child.on("error", (error) => finish({ exitCode: 127, stdout, stderr: describeError(error) }));
     child.on("close", (code) => finish({ exitCode: code ?? 1, stdout, stderr }));
@@ -1550,7 +1555,9 @@ async function refreshBand($, tagCount) {
   const global = queues.find((one) => one.name === GLOBAL)?.count ?? 0;
   const named = [];
   for (const { name, count } of queues) {
-    if (name !== GLOBAL && !await isHiddenHere($, name)) named.push({ name: queueName(name), count });
+    if (name !== GLOBAL && !await isHiddenHere($, name)) {
+      named.push({ name: queueName(name), count, ...isLocalQueue(name) ? { isLocal: true } : {} });
+    }
   }
   const next = {
     ideas,
@@ -4267,7 +4274,10 @@ function buildExtension(deps) {
     switch (event.type) {
       case "assistant.message": {
         const content = event.data.content;
-        if (turn !== void 0 && typeof content === "string" && content.trim() !== "") turn.answer = content;
+        if (turn !== void 0 && typeof content === "string" && content.trim() !== "") {
+          turn.answer = content;
+          turn.isFailed = false;
+        }
         break;
       }
       case "abort":

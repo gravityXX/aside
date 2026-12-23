@@ -52,11 +52,12 @@ function runProcess(argv: string[], init: { timeoutMs?: number; stdin?: string; 
       child.kill('SIGKILL')
       finish({ exitCode: 124, stdout, stderr: `${stderr}timed out` })
     }, init.timeoutMs ?? 60_000)
-    child.stdout.on('data', (chunk: Buffer) => {
-      if (stdout.length < MAX_OUTPUT) stdout += chunk.toString('utf8')
+    // Decoded by the stream, which holds back a letter cut in two between chunks.
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      if (stdout.length < MAX_OUTPUT) stdout += chunk
     })
-    child.stderr.on('data', (chunk: Buffer) => {
-      if (stderr.length < MAX_OUTPUT) stderr += chunk.toString('utf8')
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => {
+      if (stderr.length < MAX_OUTPUT) stderr += chunk
     })
     child.on('error', error => finish({ exitCode: 127, stdout, stderr: describeError(error) }))
     child.on('close', code => finish({ exitCode: code ?? 1, stdout, stderr }))

@@ -90,7 +90,7 @@ Change them with `/aside config NAME WORD`.
 
 - `afterAnswer`: `wait` (default), `plan` or `run all`. What aside does once Copilot answers.
 - `backgroundWait`: `5 min`, `15 min` (default), `30 min` or `never`. How long a step may go on in the background before aside ends it and the plan goes on.
-- `planModel`: `session` (default) or `outside`. Copilot organizes the queue in this conversation, knowing the work so far, or in one question outside it, which adds nothing to the conversation but sees only the queue.
+- `planModel`: `session` (default) or `outside`. Copilot organizes the queue in this conversation, knowing the work so far, or in one question beside it, which adds nothing to the conversation and may go out while Copilot works. Copilot answers that question knowing the conversation too.
 - `newQueues`: `global` (default) or `local`. Whom a named queue made by its first idea, as in `+@work`, is for.
 - `order`: `oldest` (default) or `newest`. Which entry comes first in the list and in a run.
 - `tidy`: `off` (default) or `on`. Whether the session model fixes the spelling and wording of what you type. What you copied is never changed.
