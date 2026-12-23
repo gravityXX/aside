@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The line above the prompt no longer shows in a project where nothing waits just because the global list or a named queue shared by every project holds ideas. It still counts them beside this project's own ideas, comments, plan or local queues; `/aside q` lists them anywhere.
+
 ## 0.41.1 - 2026-12-23
 
 - Copilot CLI: a queue file that cannot be read is no longer taken for an empty queue and written over by the next entry; aside says it could not queue the entry instead.

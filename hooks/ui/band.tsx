@@ -35,7 +35,10 @@ export async function drawBand(ctx: Context, $: Kit, e: BandRender[1], next: Ban
   const now = await readBand($)
   const waiting = now.ideas + now.comments + now.tags
   const left = now.steps - now.done
-  if (!isDrawnOn(e.surface) || e.props.hasSurvey || (waiting === 0 && left === 0 && now.running === undefined && !now.global && !now.named)) {
+  // The queues every project sees draw no line by themselves: it would stand in each project,
+  // over ideas that are not its own.
+  const isQuietHere = waiting === 0 && left === 0 && now.running === undefined && !now.named?.some(one => one.isLocal)
+  if (!isDrawnOn(e.surface) || e.props.hasSurvey || isQuietHere) {
     return next(e)
   }
 

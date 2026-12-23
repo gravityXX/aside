@@ -6,7 +6,7 @@ import type { Band, Entry, PastRun, Plan, StoredPlan } from '../../types'
 import { isAway, isWaiting, readActive, storedActive } from '../core/step'
 import { canonicalPath, pathKey } from '../core/text'
 import type { Kit } from '../kit'
-import { countQueues, GLOBAL, isHiddenHere, queueName } from './queues'
+import { countQueues, GLOBAL, isHiddenHere, isLocalQueue, queueName } from './queues'
 
 // A drawing that reads an atom through these is drawn again when it changes.
 export function readBand($: Kit): Promise<Band> {
@@ -180,9 +180,11 @@ export async function refreshBand($: Kit, tagCount?: number): Promise<Band> {
   const queues = await countQueues($)
   const global = queues.find(one => one.name === GLOBAL)?.count ?? 0
   // By the name typed after "+@": a queue of this project's hides one every project sees here.
-  const named: { name: string; count: number }[] = []
+  const named: NonNullable<Band['named']> = []
   for (const { name, count } of queues) {
-    if (name !== GLOBAL && !(await isHiddenHere($, name))) named.push({ name: queueName(name), count })
+    if (name !== GLOBAL && !(await isHiddenHere($, name))) {
+      named.push({ name: queueName(name), count, ...(isLocalQueue(name) ? { isLocal: true as const } : {}) })
+    }
   }
   const next: Band = {
     ideas,
