@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.41.1 - 2026-12-23
 
 - Copilot CLI: a queue file that cannot be read is no longer taken for an empty queue and written over by the next entry; aside says it could not queue the entry instead.
 - Copilot CLI: a step that answers after an error Copilot recovered from by itself, such as a rate limit, ends as done instead of stopping the plan.
