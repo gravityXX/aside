@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.41.2 - 2026-12-23
 
 - The line above the prompt no longer shows in a project where nothing waits just because the global list or a named queue shared by every project holds ideas. It still counts them beside this project's own ideas, comments, plan or local queues; `/aside q` lists them anywhere.
 
