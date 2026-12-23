@@ -47,7 +47,7 @@ The dialog for `pop` and `edit` needs a terminal where Copilot can ask for input
 
 A plan with steps still to do is merged with the new entries. While a step runs, the queue is organized once that step ends, into steps after the plan's own, and a run with steps left waits for `/aside continue`.
 
-With `planModel` set to `outside`, one question to the session model organizes the queue outside the conversation instead. It adds nothing to the conversation and works while Copilot does, but sees only the queue. The plan is saved only if the queue and the plan are still as the model was given them, and it leaves nothing for `/aside undo`.
+With `planModel` set to `outside`, one question to the session model organizes the queue outside the conversation instead. It adds nothing to the conversation and works while Copilot does. The plan is saved only if the queue and the plan are still as the model was given them, and it leaves nothing for `/aside undo`.
 
 ## Run the plan
 

@@ -4,11 +4,12 @@
 import type { Band } from '../../types'
 import { formatCount, formatProgress } from './text'
 
-// Empty when nothing is queued and no plan is in play, so the bar then shows nothing of aside.
+// Empty when nothing of this project waits and no plan is in play. The queues every project sees
+// draw no line by themselves: it would stand in each project, over ideas that are not its own.
 export function bandLine(now: Band): string {
   const waiting = now.ideas + now.comments + now.tags
   const left = now.steps - now.done
-  if (waiting === 0 && left === 0 && now.running === undefined && !now.global && !now.named) {
+  if (waiting === 0 && left === 0 && now.running === undefined && !now.named?.some(one => one.isLocal)) {
     return ''
   }
   const parts: string[] = []

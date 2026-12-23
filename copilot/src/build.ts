@@ -205,7 +205,12 @@ export function buildExtension(deps: Deps) {
     switch (event.type) {
       case 'assistant.message': {
         const content: unknown = event.data.content
-        if (turn !== undefined && typeof content === 'string' && content.trim() !== '') turn.answer = content
+        if (turn !== undefined && typeof content === 'string' && content.trim() !== '') {
+          turn.answer = content
+          // Copilot goes on by itself after some errors, a rate limit it switches models for among
+          // them: an answer after one means the turn did not fail in it.
+          turn.isFailed = false
+        }
         break
       }
       case 'abort':

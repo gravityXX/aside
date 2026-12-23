@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Copilot CLI: a queue file that cannot be read is no longer taken for an empty queue and written over by the next entry; aside says it could not queue the entry instead.
+- Copilot CLI: a step that answers after an error Copilot recovered from by itself, such as a rate limit, ends as done instead of stopping the plan.
+- Copilot CLI: a letter with a diacritic in copied text no longer comes out broken when the text arrives in parts.
+- Copilot CLI: the status line no longer shows in a project where nothing waits just because the global list or a shared named queue holds ideas.
+
 ## 0.41.0 - 2026-11-29
 
 - aside now includes a GitHub Copilot CLI extension alongside the Claude Code plugin. It keeps the prompt queue, plan and run workflow, with text output and an optional status line in place of Claude Code's pane and prompt controls.

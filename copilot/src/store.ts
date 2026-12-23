@@ -24,14 +24,21 @@ export type Store = {
 
 const fileOf = (dir: string, key: string) => join(dir, `${createHash('sha256').update(key).digest('hex').slice(0, 40)}.json`)
 
+// None only when there is no such file. One that cannot be read throws: taken for an empty
+// queue, it would be written over with the next entry alone.
 const readRecord = async (path: string): Promise<Saved | undefined> => {
+  let text: string
   try {
-    const parsed = JSON.parse(await readFile(path, 'utf8')) as Partial<Saved>
-
-    return typeof parsed.key === 'string' ? { key: parsed.key, value: parsed.value } : undefined
-  } catch {
-    return undefined
+    text = await readFile(path, 'utf8')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return undefined
+    }
+    throw error
   }
+  const parsed = JSON.parse(text) as Partial<Saved>
+
+  return typeof parsed.key === 'string' ? { key: parsed.key, value: parsed.value } : undefined
 }
 
 export function fileStore(home: string): Store {
@@ -61,7 +68,7 @@ export function fileStore(home: string): Store {
       } catch {
         return []
       }
-      const records = await Promise.all(names.filter(name => name.endsWith('.json')).map(name => readRecord(join(dir, name))))
+      const records = await Promise.all(names.filter(name => name.endsWith('.json')).map(name => readRecord(join(dir, name)).catch(() => undefined)))
 
       return records.flatMap(record => (record ? [record.key] : []))
     },
